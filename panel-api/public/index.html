@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel IPTV — Gerenciamento de Dispositivos e Temas</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1117;
+      --card: #181c26;
+      --border: #2a3142;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); }
+    .container { max-width: 1180px; margin: 0 auto; display: grid; gap: 20px; }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); margin: 0 0 12px; font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    input, select, button {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #10131b; color: var(--text); margin-bottom: 10px; font-size: 0.95rem;
+    }
+    button { background: var(--accent); border: none; font-weight: 600; cursor: pointer; }
+    button.danger { background: var(--danger); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .pending { background: #78350f; color: #fde68a; }
+    .active { background: #064e3b; color: #6ee7b7; }
+    .blocked { background: #7f1d1d; color: #fecaca; }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .actions button, .actions select { margin: 0; width: auto; padding: 6px 10px; font-size: 0.82rem; }
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .theme-card {
+      background: #10131b;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .theme-card:hover { border-color: #60a5fa; transform: translateY(-2px); }
+    .theme-card.selected { border-color: var(--accent); background: #141d31; }
+    .theme-preview {
+      height: 86px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0b1220, #1e293b);
+      border: 1px solid #2a364f;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .pv-block { background: #22304b; border-radius: 4px; }
+    .pv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .pv-banner { background: linear-gradient(135deg, #1d4ed8, #0f172a); border-radius: 4px; }
+    .theme-name { font-weight: 700; font-size: 0.92rem; }
+    .theme-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .active-pill {
+      display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px;
+      background: #064e3b; color: #6ee7b7; font-size: 0.75rem; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="card" style="max-width:380px;margin:12vh auto">
+    <h2>Entrar no painel</h2>
+    <form onsubmit="loginAdmin(event)">
+      <input id="adminUser" autocomplete="username" value="admin" placeholder="Usuário" required />
+      <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Senha" required />
+      <button type="submit">Entrar</button>
+      <p id="loginError" role="alert" style="color:#fca5a5"></p>
+    </form>
+  </div>
+  <div id="panelView" class="container" style="display:none">
+    <div>
+      <h1>Painel IPTV — Controle de Aparelhos, Listas e Temas</h1>
+      <p class="subtitle">Gerencie temas do aplicativo, banners, usuários, listas M3U/Xtream e aparelhos.</p>
+    </div>
+
+    <div class="card">
+      <h2>Aparência e Tema do Aplicativo</h2>
+      <div id="themesGrid" class="themes-grid"></div>
+      <div class="grid">
+        <div>
+          <input id="brandName" placeholder="Nome / Logo da Marca (ex: ATV)" />
+        </div>
+        <div>
+          <input id="bannerTitle" placeholder="Título do Banner Destaque" />
+        </div>
+        <div>
+          <input id="bannerUrl" placeholder="URL da imagem do Banner (opcional)" />
+        </div>
+      </div>
+      <button onclick="saveConfig()">Salvar Aparência e Tema Ativo</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Novo Usuário</h2>
+        <input id="userName" placeholder="Nome do cliente" />
+        <button onclick="addUser()">Cadastrar Usuário</button>
+      </div>
+
+      <div class="card">
+        <h2>Nova Fonte M3U / Xtream</h2>
+        <input id="sourceName" placeholder="Nome da lista" />
+        <select id="sourceType" onchange="toggleXtreamFields()">
+          <option value="m3u">Lista M3U / M3U8</option>
+          <option value="xtream">Xtream Codes API</option>
+        </select>
+        <input id="sourceUrl" placeholder="URL da lista ou servidor" />
+        <input id="sourceEpgUrl" placeholder="URL XMLTV / EPG (opcional)" />
+        <div id="xtreamFields" style="display:none">
+          <input id="sourceUser" placeholder="Usuário Xtream" />
+          <input id="sourcePass" type="password" placeholder="Senha Xtream" />
+        </div>
+        <button onclick="addSource()">Cadastrar Fonte</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Aparelhos Registrados</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Device ID</th>
+            <th>Código</th>
+            <th>Nome / Plataforma</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="devicesTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let adminToken = sessionStorage.getItem('adminToken') || '';
+    async function apiFetch(url, options = {}) {
+      const response = await fetch(url, { ...options, headers: { ...(options.headers || {}), Authorization: `Bearer ${adminToken}` } });
+      if (response.status === 401) {
+        adminToken = '';
+        sessionStorage.removeItem('adminToken');
+        document.getElementById('panelView').style.display = 'none';
+        document.getElementById('loginView').style.display = 'block';
+        throw new Error('Sessão expirada. Entre novamente.');
+      }
+      return response;
+    }
+    async function loginAdmin(event) {
+      event.preventDefault();
+      const response = await fetch('/api/v1/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: document.getElementById('adminUser').value, password: document.getElementById('adminPassword').value }) });
+      if (!response.ok) { document.getElementById('loginError').textContent = 'Usuário ou senha inválidos.'; return; }
+      adminToken = (await response.json()).token;
+      sessionStorage.setItem('adminToken', adminToken);
+      document.getElementById('adminPassword').value = '';
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('panelView').style.display = 'grid';
+      await loadOverview();
+    }
+    const THEMES = [
+      { id: 'padrao', name: 'Padrão', meta: 'Clássico' },
+      { id: 'tema1', name: 'Tema 1', meta: 'Banner: 1920x1080' },
+      { id: 'tema2', name: 'Tema 2', meta: 'Banner: 485x345' },
+      { id: 'tema3', name: 'Tema 3', meta: 'Banner: 1920x1080' },
+      { id: 'tema4', name: 'Tema 4', meta: 'Banner: 240x338' },
+      { id: 'tema5', name: 'Tema 5', meta: 'Banner: 240x338' },
+      { id: 'htv', name: 'Tema HTV', meta: 'Banners Automáticos' },
+      { id: 'xc', name: 'Tema XC', meta: 'Banner: 725x395' },
+      { id: 'p2p', name: 'Tema P2P', meta: 'Banner: 1024x418' }
+    ];
+
+    let state = {
+      devices: [],
+      users: [],
+      sources: [],
+      appConfig: { theme: 'tema2', brandName: 'ATV', bannerUrl: '', bannerTitle: 'Destaque' }
+    };
+    let selectedTheme = 'tema2';
+
+    function toggleXtreamFields() {
+      const type = document.getElementById('sourceType').value;
+      document.getElementById('xtreamFields').style.display = type === 'xtream' ? 'block' : 'none';
+    }
+
+    async function loadOverview() {
+      const res = await apiFetch('/api/v1/admin/overview');
+      state = await res.json();
+      selectedTheme = state.appConfig?.theme || 'tema2';
+      document.getElementById('brandName').value = state.appConfig?.brandName || 'ATV';
+      document.getElementById('bannerTitle').value = state.appConfig?.bannerTitle || 'Destaque';
+      document.getElementById('bannerUrl').value = state.appConfig?.bannerUrl || '';
+      renderThemes();
+      renderDevices();
+    }
+
+    function selectTheme(id) {
+      selectedTheme = id;
+      renderThemes();
+    }
+
+    function renderThemes() {
+      const grid = document.getElementById('themesGrid');
+      grid.innerHTML = THEMES.map(t => {
+        const isActive = t.id === selectedTheme;
+        return `
+          <div class="theme-card ${isActive ? 'selected' : ''}" onclick="selectTheme('${t.id}')">
+            <div class="theme-preview">
+              <div class="pv-block"></div>
+              <div class="pv-grid">
+                <div class="pv-block"></div><div class="pv-block"></div>
+                <div class="pv-block"></div><div class="pv-block"></div>
+              </div>
+              <div class="pv-banner"></div>
+            </div>
+            <div class="theme-name">${t.name}</div>
+            <div class="theme-meta">${t.meta}</div>
+            ${isActive ? '<span class="active-pill">Ativo</span>' : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDevices() {
+      const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+      const tbody = document.getElementById('devicesTable');
+      if (!state.devices.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:#9ca3af">Nenhum aparelho registrado ainda.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.devices.map((d, index) => `
+        <tr>
+          <td><code>${escapeHtml(d.deviceId)}</code></td>
+          <td><strong>${escapeHtml(d.pairingCode)}</strong></td>
+          <td>${escapeHtml(d.deviceName)} (${escapeHtml(d.platform)})</td>
+          <td><span class="badge ${['pending','active','blocked'].includes(d.status) ? d.status : ''}">${escapeHtml(d.status)}</span></td>
+          <td class="actions">
+            <button onclick="activateDevice(state.devices[${index}].deviceId)">Ativar</button>
+            <button class="danger" onclick="blockDevice(state.devices[${index}].deviceId)">Bloquear</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function saveConfig() {
+      await apiFetch('/api/v1/admin/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          theme: selectedTheme,
+          brandName: document.getElementById('brandName').value.trim(),
+          bannerTitle: document.getElementById('bannerTitle').value.trim(),
+          bannerUrl: document.getElementById('bannerUrl').value.trim()
+        })
+      });
+      loadOverview();
+    }
+
+    async function addUser() {
+      const name = document.getElementById('userName').value.trim();
+      if (!name) return;
+      await apiFetch('/api/v1/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      document.getElementById('userName').value = '';
+      loadOverview();
+    }
+
+    async function addSource() {
+      const name = document.getElementById('sourceName').value.trim();
+      const sourceType = document.getElementById('sourceType').value;
+      const url = document.getElementById('sourceUrl').value.trim();
+      const username = document.getElementById('sourceUser').value.trim();
+      const password = document.getElementById('sourcePass').value.trim();
+      const epgUrl = document.getElementById('sourceEpgUrl').value.trim();
+      if (!name || !url) return;
+      await apiFetch('/api/v1/admin/sources', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, sourceType, url, username, password, epgUrl })
+      });
+      document.getElementById('sourceName').value = '';
+      document.getElementById('sourceUrl').value = '';
+      document.getElementById('sourceEpgUrl').value = '';
+      document.getElementById('sourceUser').value = '';
+      document.getElementById('sourcePass').value = '';
+      loadOverview();
+    }
+
+    async function activateDevice(deviceId) {
+      const userId = state.users[0]?.id;
+      const sourceId = state.sources[0]?.id;
+      await apiFetch(`/api/v1/admin/devices/${encodeURIComponent(deviceId)}/activate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, sourceId })
+      });
+      loadOverview();
+    }
+
+    async function blockDevice(deviceId) {
+      await apiFetch(`/api/v1/admin/devices/${encodeURIComponent(deviceId)}/block`, { method: 'POST' });
+      loadOverview();
+    }
+
+    if (adminToken) {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('panelView').style.display = 'grid';
+      loadOverview().catch(() => {});
+    }
+  </script>
+</body>
+</html>

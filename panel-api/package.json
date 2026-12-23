@@ -1,0 +1,22 @@
+{
+  "name": "iptv-panel-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel Web e API REST para gerenciamento de dispositivos IPTV, usuários e fontes M3U/Xtream",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

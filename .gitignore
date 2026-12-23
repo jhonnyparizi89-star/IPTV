@@ -1,0 +1,18 @@
+# Node / Panel API
+node_modules/
+panel-api/dist/
+panel-api/data/*.json
+.env
+
+# Android / Gradle
+android-app/.gradle/
+android-app/local.properties
+android-app/**/build/
+*.apk
+*.aab
+*.iml
+.idea/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
