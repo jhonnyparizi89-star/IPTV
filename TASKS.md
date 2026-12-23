@@ -8,6 +8,7 @@ Legenda: `[ ]` Pendente | `[/]` Em andamento | `[x]` Concluído
 - [x] Especificar contrato REST em `docs/API_CONTRACT.md` (`Antigravity`)
 
 ## Fase 2 — Painel Web e API (`panel-api/`)
+- [x] Configurar Blueprint Render gratuito e publicar em `main` (`Codex`)
 - [x] Inicializar projeto Node.js + TypeScript + Express (`Antigravity`)
 - [x] Implementar endpoints de dispositivo (`/devices/register`, `/devices/:deviceId/status`) (`Antigravity`)
 - [x] Implementar parser de playlists M3U para canais ao vivo (`Codex`)

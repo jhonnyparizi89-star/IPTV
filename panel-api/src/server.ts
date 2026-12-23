@@ -341,6 +341,6 @@ app.post("/api/v1/admin/devices/:deviceId/block", (req, res) => {
   res.json(device);
 });
 
-app.listen(PORT, () => {
-  console.log(`IPTV Panel & API rodando em http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`IPTV Panel & API rodando em 0.0.0.0:${PORT}`);
 });

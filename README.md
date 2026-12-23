@@ -28,6 +28,15 @@ npm run dev
 Acesse o painel em `http://localhost:3000`.
 O usuário inicial é `admin` (personalizável por `ADMIN_USERNAME`). A senha é armazenada como hash scrypt no banco local na primeira execução; se `ADMIN_PASSWORD` não estiver definida, o servidor gera uma senha inicial e a mostra uma única vez no console. Alterar `ADMIN_PASSWORD` depois da primeira execução não troca a senha já cadastrada.
 
+### Hospedagem gratuita no Render
+
+1. Entre em [Render Dashboard](https://dashboard.render.com/) e escolha **New → Blueprint**.
+2. Conecte o GitHub e selecione o repositório `jhonnyparizi89-star/IPTV`, branch `main`. O Render lerá `render.yaml` na raiz e criará o serviço Node.js.
+3. Informe uma senha forte para `ADMIN_PASSWORD` quando solicitado. `ADMIN_USERNAME` já está definido como `admin` no Blueprint. Conclua a criação e aguarde o deploy.
+4. Copie a URL HTTPS exibida pelo Render, por exemplo `https://iptv-panel-api.onrender.com`. No App Android, toque em **Configurar Servidor** e informe `https://iptv-panel-api.onrender.com/api/v1` (substitua pelo endereço real, mantendo `/api/v1` no final).
+
+O app escuta em `0.0.0.0` na porta fornecida por `PORT`. **No plano gratuito, `data/db.json` é temporário e os cadastros se perdem após reinício ou novo deploy.** Use este serviço para demonstração e testes até conectar um banco persistente. O primeiro acesso após inatividade pode demorar enquanto o serviço inicia.
+
 ### 2. App Android (`android-app/`)
 **Opção A — Gerar o APK na nuvem (sem Android Studio):**
 1. Suba esta pasta para um repositório no GitHub.

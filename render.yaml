@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: iptv-panel-api
+    runtime: node
+    plan: free
+    rootDir: panel-api
+    buildCommand: npm install && npm run build
+    startCommand: node dist/server.js
+    envVars:
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
