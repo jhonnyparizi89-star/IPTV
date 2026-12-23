@@ -215,7 +215,8 @@ class MainActivity : ComponentActivity() {
                             status = status,
                             errorMessage = errorMessage,
                             isTv = isTv,
-                            onRefreshStatus = { refreshStatus() }
+                            onRefreshStatus = { refreshStatus() },
+                            onOpenSettings = { route = AppRoute.Settings }
                         )
                     }
 
@@ -267,7 +268,9 @@ class MainActivity : ComponentActivity() {
                                     returnTo = AppRoute.LiveTv
                                 )
                             },
-                            onBack = { route = AppRoute.Home }
+                            onBack = {
+                                route = if (deviceSession?.status == "active") AppRoute.Home else AppRoute.Pairing
+                            }
                         )
                     }
 
@@ -287,7 +290,9 @@ class MainActivity : ComponentActivity() {
                                     returnTo = current
                                 )
                             },
-                            onBack = { route = AppRoute.Home }
+                            onBack = {
+                                route = if (deviceSession?.status == "active") AppRoute.Home else AppRoute.Pairing
+                            }
                         )
                     }
 
@@ -308,7 +313,9 @@ class MainActivity : ComponentActivity() {
                                     returnTo = AppRoute.Series
                                 )
                             },
-                            onBack = { route = AppRoute.Home }
+                            onBack = {
+                                route = if (deviceSession?.status == "active") AppRoute.Home else AppRoute.Pairing
+                            }
                         )
                     }
 
@@ -346,7 +353,9 @@ class MainActivity : ComponentActivity() {
                                     route = AppRoute.Pairing
                                 }
                             },
-                            onBack = { route = AppRoute.Home }
+                            onBack = {
+                                route = if (deviceSession?.status == "active") AppRoute.Home else AppRoute.Pairing
+                            }
                         )
                     }
 

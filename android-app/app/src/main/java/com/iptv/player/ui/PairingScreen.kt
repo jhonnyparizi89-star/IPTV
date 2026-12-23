@@ -3,12 +3,14 @@ package com.iptv.player.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +28,8 @@ fun PairingScreen(
     status: String,
     errorMessage: String?,
     isTv: Boolean,
-    onRefreshStatus: () -> Unit
+    onRefreshStatus: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     Surface(
         modifier = Modifier
@@ -85,8 +88,13 @@ fun PairingScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Button(onClick = onRefreshStatus) {
-                Text(text = "Verificar Ativação")
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(onClick = onRefreshStatus) {
+                    Text(text = "Verificar Ativação")
+                }
+                OutlinedButton(onClick = onOpenSettings) {
+                    Text(text = "Configurar Servidor")
+                }
             }
         }
     }
