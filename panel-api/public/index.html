@@ -245,18 +245,24 @@
         tbody.innerHTML = '<tr><td colspan="5" style="color:#9ca3af">Nenhum aparelho registrado ainda.</td></tr>';
         return;
       }
-      tbody.innerHTML = state.devices.map((d, index) => `
+      tbody.innerHTML = state.devices.map((d, index) => {
+        const userOptions = state.users.map(u => `<option value="${escapeHtml(u.id)}" ${d.userId === u.id ? 'selected' : ''}>${escapeHtml(u.name)}</option>`).join('');
+        const sourceOptions = state.sources.map(s => `<option value="${escapeHtml(s.id)}" ${d.sourceId === s.id ? 'selected' : ''}>${escapeHtml(s.name)} (${escapeHtml(s.sourceType)})</option>`).join('');
+        return `
         <tr>
           <td><code>${escapeHtml(d.deviceId)}</code></td>
           <td><strong>${escapeHtml(d.pairingCode)}</strong></td>
           <td>${escapeHtml(d.deviceName)} (${escapeHtml(d.platform)})</td>
           <td><span class="badge ${['pending','active','blocked'].includes(d.status) ? d.status : ''}">${escapeHtml(d.status)}</span></td>
           <td class="actions">
-            <button onclick="activateDevice(state.devices[${index}].deviceId)">Ativar</button>
+            <select id="user-sel-${index}">${userOptions}</select>
+            <select id="source-sel-${index}">${sourceOptions}</select>
+            <button onclick="activateDevice(state.devices[${index}].deviceId, ${index})">Ativar</button>
             <button class="danger" onclick="blockDevice(state.devices[${index}].deviceId)">Bloquear</button>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     async function saveConfig() {
@@ -306,9 +312,9 @@
       loadOverview();
     }
 
-    async function activateDevice(deviceId) {
-      const userId = state.users[0]?.id;
-      const sourceId = state.sources[0]?.id;
+    async function activateDevice(deviceId, index) {
+      const userId = document.getElementById(`user-sel-${index}`)?.value || state.users[0]?.id;
+      const sourceId = document.getElementById(`source-sel-${index}`)?.value || state.sources[0]?.id;
       await apiFetch(`/api/v1/admin/devices/${encodeURIComponent(deviceId)}/activate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
